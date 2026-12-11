@@ -432,7 +432,7 @@
       }
       document.getElementById('md-detail-actions').innerHTML = actions.join(' ');
 
-      if (!options.noScroll) detailCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!options.noScroll) detailCard.scrollTop = 0; // popup: back to the top of the card
     }
 
     async function refreshDetail(message) {
@@ -768,7 +768,7 @@
         await api('POST', '/members/' + detailMember.member.id + path, body);
         paymentModal.hidden = true;
         await refreshDetail(message);
-        detailCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        detailCard.scrollTop = 0; // popup: back to the top of the card
       } catch (err) {
         showAlert('md-payment-alert', err.message, 'error');
       } finally {
@@ -932,7 +932,7 @@
         await onDetailAction(action);
         // Results (e.g. the renewal link) show in the member card.
         if (!detailCard.hidden && action !== 'payment' && action !== 'reactivate' && action !== 'review-renewal') {
-          detailCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          detailCard.scrollTop = 0; // popup: back to the top of the card
         }
       } finally {
         row.disabled = false;

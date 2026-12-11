@@ -75,6 +75,8 @@
 
       <button class="main-tab-btn" data-maintab="maintab-photos" role="tab" aria-selected="false">Gallery</button>
 
+      <button class="main-tab-btn" data-maintab="maintab-publications" role="tab" aria-selected="false">Research &amp; Publications</button>
+
       <button class="main-tab-btn" data-maintab="maintab-committees" role="tab" aria-selected="false">Committees</button>
 
       <button class="main-tab-btn" data-maintab="maintab-queries" role="tab" aria-selected="false">User Queries <span class="application-count-badge" id="queries-new-count">0</span></button>
@@ -1440,7 +1442,7 @@
         <div class="pagination-bar" id="md-pagination"></div>
       </div>
 
-      <div class="admin-card" id="md-detail-card" hidden>
+      <div class="admin-card is-overlay" id="md-detail-card" hidden>
         <div class="membership-admin-heading">
           <div>
             <h2 id="md-detail-title">Member</h2>
@@ -1651,6 +1653,46 @@
         <div id="ms-reminders-alert" aria-live="polite" tabindex="-1"></div>
         <button type="button" class="btn btn-outline" id="ms-run-reminders">Send Due Reminders Now</button>
         <div id="ms-reminders-result"></div>
+      </div>
+    </div>
+
+    <div class="main-tab-panel" id="maintab-publications" role="tabpanel">
+      <!-- Research & Publications: built by js/admin-publications.js from /api/publications -->
+      <div class="admin-card">
+        <div class="pub-admin-heading">
+          <h2>Research &amp; Publications</h2>
+          <button type="button" class="btn btn-primary btn-sm" id="pub-add">Add Research Publication</button>
+        </div>
+        <p class="admin-muted" id="pub-intro">Shown on the public Research &amp; Publications pages. Items saved as drafts stay hidden until you publish them.</p>
+
+        <div class="tab-buttons pub-type-tabs" role="tablist" aria-label="Publication type">
+          <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-pub-type="research">Research Publications <span class="status-count" data-pub-count="research">0</span></button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-pub-type="journal">SLNA Journal <span class="status-count" data-pub-count="journal">0</span></button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-pub-type="newsletter">Newsletters <span class="status-count" data-pub-count="newsletter">0</span></button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-pub-type="annual_report">Annual Reports <span class="status-count" data-pub-count="annual_report">0</span></button>
+          <button class="tab-btn" type="button" role="tab" aria-selected="false" data-pub-type="guideline">Guidelines <span class="status-count" data-pub-count="guideline">0</span></button>
+        </div>
+
+        <div id="pub-alert" aria-live="polite" tabindex="-1"></div>
+
+        <div class="table-scroll">
+          <table class="news-table pub-table">
+            <thead>
+            <tr>
+              <th id="pub-col-first">Cover</th>
+              <th>Title</th>
+              <th>Date</th>
+              <th>File</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody id="pub-table-body">
+            <tr><td colspan="6" class="empty-table-state">Loading&hellip;</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="admin-muted pub-public-link">Public page: <a id="pub-public-page" href="research-publications.html" target="_blank" rel="noopener">Research Publications</a></p>
       </div>
     </div>
 
@@ -2608,6 +2650,135 @@
     </div>
   </div>
 
+  <div class="admin-confirm-modal" id="pub-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pub-modal-title">
+    <div class="admin-confirm-backdrop"></div>
+    <div class="admin-confirm-dialog admin-edit-dialog">
+      <div class="admin-edit-header">
+        <h2 id="pub-modal-title">Add Publication</h2>
+        <button type="button" class="admin-edit-close" id="pub-modal-close" aria-label="Close">&times;</button>
+      </div>
+
+      <div id="pub-form-alert" aria-live="polite" tabindex="-1"></div>
+
+      <form id="pub-form" novalidate>
+        <div class="application-grid">
+          <div class="form-group application-grid-full">
+            <label for="pub-title">Title *</label>
+            <input type="text" id="pub-title" maxlength="300" required>
+          </div>
+
+          <div class="form-group application-grid-full" data-pub-only="research">
+            <label for="pub-authors">Authors *</label>
+            <input type="text" id="pub-authors" maxlength="500" placeholder="e.g. K. M. Perera, S. Fernando, N. Silva">
+            <p class="form-help">As they should appear on the paper, separated by commas.</p>
+          </div>
+
+          <div class="form-group" data-pub-only="research">
+            <label for="pub-research-type">Type of paper</label>
+            <select id="pub-research-type">
+              <option value="">Select a type&hellip;</option>
+              <option>Original Research</option>
+              <option>Case Study</option>
+              <option>Systematic Review</option>
+              <option>Literature Review</option>
+              <option>Community Health Report</option>
+              <option>Other</option>
+            </select>
+          </div>
+
+          <div class="form-group" data-pub-hide="research">
+            <label for="pub-issue-label" id="pub-issue-label-text">Volume / issue</label>
+            <input type="text" id="pub-issue-label" maxlength="120">
+            <p class="form-help" id="pub-issue-help"></p>
+          </div>
+
+          <div class="form-group">
+            <label for="pub-date" id="pub-date-label">Publication date *</label>
+            <input type="date" id="pub-date" required>
+          </div>
+
+          <div class="form-group" data-pub-only="research">
+            <label for="pub-published-in">Published in</label>
+            <input type="text" id="pub-published-in" maxlength="200" placeholder="e.g. SLNA Journal, Vol. 5 Issue 2">
+          </div>
+
+          <div class="form-group application-grid-full" data-pub-only="research">
+            <label for="pub-rights">Publishing rights *</label>
+            <select id="pub-rights">
+              <option value="">Choose why SLNA may publish this&hellip;</option>
+              <option value="slna_original">Original work submitted to SLNA (not published elsewhere)</option>
+              <option value="open_access">Published elsewhere &mdash; open access (e.g. CC BY licence)</option>
+              <option value="permission">Published elsewhere &mdash; publisher&rsquo;s written permission</option>
+              <option value="link_only">Published elsewhere &mdash; list and link only (no PDF)</option>
+            </select>
+            <p class="form-help" id="pub-rights-help">A paper published in another journal belongs to that publisher. SLNA may host its PDF only if it is open access or the publisher has given written permission; otherwise list it and link to the original.</p>
+          </div>
+
+          <div class="form-group application-grid-full">
+            <label for="pub-description" id="pub-description-label">Description</label>
+            <textarea id="pub-description" rows="4" maxlength="5000"></textarea>
+            <p class="form-help pub-word-count" id="pub-word-count" aria-live="polite" hidden></p>
+            <p class="form-help" id="pub-abstract-help" hidden>Up to 300 words, not counting the title, authors and keywords. For a paper published elsewhere, use its abstract only if it is open access or you have permission; otherwise write a short summary in your own words.</p>
+          </div>
+
+          <div class="form-group application-grid-full" data-pub-only="research">
+            <label for="pub-keywords">Keywords</label>
+            <input type="text" id="pub-keywords" maxlength="300" placeholder="e.g. patient safety, ICU, nurse staffing">
+            <p class="form-help">Separate keywords with commas. Visitors can click a keyword to search for it.</p>
+          </div>
+
+          <div class="form-group application-grid-full" data-pub-only="research">
+            <label for="pub-external-url">DOI or link</label>
+            <input type="url" id="pub-external-url" maxlength="500" placeholder="https://doi.org/...">
+            <p class="form-help">Required for a paper published elsewhere. For original SLNA work it is optional if you upload the PDF.</p>
+          </div>
+
+          <div class="form-group application-grid-full">
+            <label for="pub-pdf" id="pub-pdf-label">PDF file *</label>
+            <div class="pub-current-file" id="pub-current-pdf" hidden></div>
+            <input type="file" id="pub-pdf" accept="application/pdf,.pdf">
+            <p class="form-help" id="pub-pdf-help">PDF, up to 30 MB.</p>
+            <label class="pub-check" id="pub-remove-pdf-row" hidden><input type="checkbox" id="pub-remove-pdf"> Remove the PDF (keep only the DOI or link)</label>
+          </div>
+
+          <div class="form-group application-grid-full" data-pub-only="guideline">
+            <label for="pub-template">Word template (optional)</label>
+            <div class="pub-current-file" id="pub-current-template" hidden></div>
+            <input type="file" id="pub-template" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword">
+            <p class="form-help">A Word file authors fill in, such as the abstract template (.docx or .doc, up to 30 MB). It is shown with this guideline as &ldquo;Download Word template&rdquo;.</p>
+            <label class="pub-check" id="pub-remove-template-row" hidden><input type="checkbox" id="pub-remove-template"> Remove the current template</label>
+          </div>
+
+          <div class="form-group application-grid-full" data-pub-only="guideline">
+            <label for="pub-declaration">Declaration form (optional)</label>
+            <div class="pub-current-file" id="pub-current-declaration" hidden></div>
+            <input type="file" id="pub-declaration" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword">
+            <p class="form-help">The author declaration and publication consent form authors sign and send with their abstract (.docx or .doc, up to 30 MB). It is shown with this guideline as &ldquo;Download declaration form&rdquo;.</p>
+            <label class="pub-check" id="pub-remove-declaration-row" hidden><input type="checkbox" id="pub-remove-declaration"> Remove the current declaration form</label>
+          </div>
+
+          <div class="form-group application-grid-full" data-pub-hide="research guideline">
+            <label for="pub-cover">Cover image</label>
+            <div class="pub-current-cover" id="pub-current-cover" hidden></div>
+            <input type="file" id="pub-cover" accept="image/jpeg,image/png,image/webp">
+            <p class="form-help">Optional. JPEG, PNG or WEBP. If you leave it empty, the first page of the PDF is used as the cover.</p>
+            <label class="pub-check" id="pub-remove-cover-row" hidden><input type="checkbox" id="pub-remove-cover"> Remove the current cover</label>
+          </div>
+
+          <div class="form-group application-grid-full">
+            <label class="pub-check"><input type="checkbox" id="pub-published" checked> Show on the website</label>
+            <p class="form-help">Untick to save it as a draft that only admins can see.</p>
+          </div>
+        </div>
+
+        <div class="admin-edit-actions">
+          <button type="button" class="btn btn-outline" id="pub-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="pub-save">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div
           class="admin-confirm-modal"
           id="admin-simple-confirm-modal"
@@ -2918,5 +3089,6 @@
   <script src="../js/vendor/cropper.min.js"></script>
   <script src="../js/admin-panel.js"></script>
   <script src="../js/admin-membership.js"></script>
+  <script src="../js/admin-publications.js"></script>
 </body>
 </html>

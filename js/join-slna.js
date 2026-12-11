@@ -599,11 +599,74 @@
             field.addEventListener('change', clearOnceFixed);
         });
 
+        // ---- Early duplicate check on the NIC ----
+        // As soon as a well-formed NIC is entered, ask the backend whether it
+        // already belongs to a member or to an application in progress. If so,
+        // the reason shows under the NIC field and the form can't be submitted
+        // (showFieldError sets custom validity). Registered after the generic
+        // blur re-validation above, which clears custom errors, so the message
+        // is put back while the NIC is unchanged. The backend repeats this
+        // check on submit, so a failed lookup here just lets the form through.
+        var nicCheck = { value: null, message: null, pending: null };
+
+        function currentNic() {
+            return nicInput ? nicInput.value.replace(/\s/g, '').toUpperCase() : '';
+        }
+
+        function applyNicBlock() {
+            if (nicCheck.message && currentNic() === nicCheck.value) {
+                showFieldError(nicInput, nicCheck.message);
+            }
+        }
+
+        function checkNicAvailability() {
+            var nic = currentNic();
+
+            if (!/^([0-9]{9}[VX]|[0-9]{12})$/.test(nic)) {
+                return Promise.resolve();
+            }
+
+            if (nicCheck.value === nic) {
+                return nicCheck.pending || Promise.resolve(applyNicBlock());
+            }
+
+            nicCheck.value = nic;
+            nicCheck.message = null;
+            nicCheck.pending = fetch(SLNA_CONFIG.API_BASE_URL + '/membership/applications/check-nic', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nicNumber: nic })
+            })
+                .then(function (response) { return response.json(); })
+                .then(function (data) {
+                    if (nicCheck.value === nic && data && data.available === false) {
+                        nicCheck.message = data.message;
+                    }
+                })
+                .catch(function () { /* offline or rate-limited: the submit check still applies */ })
+                .then(function () {
+                    if (nicCheck.value === nic) {
+                        nicCheck.pending = null;
+                        applyNicBlock();
+                    }
+                });
+
+            return nicCheck.pending;
+        }
+
+        if (nicInput) {
+            nicInput.addEventListener('blur', checkNicAvailability);
+            nicInput.addEventListener('change', checkNicAvailability);
+        }
+
         form.addEventListener('submit', async function (event) {
             event.preventDefault();
 
             alertBox.className = '';
             alertBox.textContent = '';
+
+            // Wait for (or redo) the NIC check, so a quick click can't skip it.
+            await checkNicAvailability();
 
             if (!form.checkValidity()) {
                 focusFirstInvalidField();
