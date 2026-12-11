@@ -21,7 +21,7 @@
   var TYPES = {
     research: {
       one: 'Research Publication', add: 'Add Research Publication', page: 'research-publications.html', pageName: 'Research Publications',
-      description: 'Abstract', dateLabel: 'Publication date *', firstColumn: 'Type'
+      description: 'Summary', dateLabel: 'Publication date *', firstColumn: 'Type'
     },
     journal: {
       one: 'Journal Issue', add: 'Add Journal Issue', page: 'slna-journal.html', pageName: 'SLNA Journal',
@@ -51,7 +51,7 @@
     permission: 'Published elsewhere, with permission',
     link_only: 'Published elsewhere, link only'
   };
-  var ABSTRACT_MAX_WORDS = 300;
+  var SUMMARY_MAX_WORDS = 100;
 
   // Guideline attachments: the form ids are pub-<kind>, pub-current-<kind>,
   // pub-remove-<kind> and pub-remove-<kind>-row.
@@ -282,14 +282,14 @@
     setTimeout(function () { $('pub-title').focus(); }, 30);
   }
 
-  // Abstract: live "120 / 300 words" for research papers.
+  // Summary: live "60 / 100 words" for research papers.
   function updateWordCount() {
     var el = $('pub-word-count');
     if (type !== 'research') { el.hidden = true; return; }
     var n = wordCount($('pub-description').value);
     el.hidden = false;
-    el.textContent = n + ' / ' + ABSTRACT_MAX_WORDS + ' words' + (n > ABSTRACT_MAX_WORDS ? ' — please shorten the abstract' : '');
-    el.classList.toggle('pub-word-count-over', n > ABSTRACT_MAX_WORDS);
+    el.textContent = n + ' / ' + SUMMARY_MAX_WORDS + ' words' + (n > SUMMARY_MAX_WORDS ? ' — please shorten the summary' : '');
+    el.classList.toggle('pub-word-count-over', n > SUMMARY_MAX_WORDS);
   }
   $('pub-description').addEventListener('input', updateWordCount);
 
@@ -347,7 +347,7 @@
     if (!$('pub-date').value) return fail($('pub-date'), 'Please enter the publication date.');
     if (type === 'research') {
       var words = wordCount($('pub-description').value);
-      if (words > ABSTRACT_MAX_WORDS) return fail($('pub-description'), 'The abstract must be ' + ABSTRACT_MAX_WORDS + ' words or fewer (it has ' + words + ').');
+      if (words > SUMMARY_MAX_WORDS) return fail($('pub-description'), 'The summary must be ' + SUMMARY_MAX_WORDS + ' words or fewer (it has ' + words + ').');
       if (!rights) return fail($('pub-rights'), 'Please choose the publishing rights for this paper.');
       if (rights !== 'slna_original' && !link) return fail($('pub-external-url'), 'A paper published elsewhere needs its DOI or link, so readers can find the original.');
     }
