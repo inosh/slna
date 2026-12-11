@@ -4054,10 +4054,19 @@ document.addEventListener('DOMContentLoaded', function () {
 
       updateReviewWorkflowVisibility(application);
 
-      reviewCard.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      });
+      // Pending (and the other decision tabs) keep the card under the list;
+      // ID Application and Approved open it as a popup (see AdminPopup below).
+      const asPopup = activeStatus === 'id_application' || activeStatus === 'approved';
+      reviewCard.classList.toggle('is-overlay', asPopup);
+
+      if (asPopup) {
+        reviewCard.scrollTop = 0;
+      } else {
+        reviewCard.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start'
+        });
+      }
     }
 
     async function loadApplications() {
@@ -7850,3 +7859,93 @@ function initSubCommitteesAdmin() {
   if (!document.getElementById('tab-sub-committees')) return;
   loadSubCommittees();
 }
+
+// ---- AdminPopup: admin cards shown as a popup over the page ----
+// A card with the class "is-overlay" is drawn as a popup (css/style.css). This
+// adds the dimmed backdrop, stops the page behind from scrolling, and closes
+// the card through its own Close button on Escape or a click outside it, so
+// each card's existing close logic still runs.
+(function () {
+  const POPUP_CARDS = [
+    ['membership-review-card', 'close-membership-review'],
+    ['md-detail-card', 'md-detail-close']
+  ];
+
+  function setup() {
+    const cards = POPUP_CARDS.map(function (ids) {
+      return { card: document.getElementById(ids[0]), close: document.getElementById(ids[1]) };
+    }).filter(function (c) { return c.card && c.close; });
+    if (!cards.length) return;
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'admin-overlay-backdrop';
+    backdrop.hidden = true;
+    document.body.appendChild(backdrop);
+
+    let returnFocus = null;
+
+    function openPopup() {
+      return cards.find(function (c) {
+        return c.card.classList.contains('is-overlay') && !c.card.hidden;
+      });
+    }
+
+    function sync() {
+      const open = openPopup();
+      const wasOpen = !backdrop.hidden;
+      backdrop.hidden = !open;
+      document.body.classList.toggle('admin-overlay-open', !!open);
+
+      cards.forEach(function (c) {
+        if (open && c === open) {
+          c.card.setAttribute('role', 'dialog');
+          c.card.setAttribute('aria-modal', 'true');
+          c.card.tabIndex = -1;
+        } else {
+          c.card.removeAttribute('role');
+          c.card.removeAttribute('aria-modal');
+        }
+      });
+
+      if (open && !wasOpen) {
+        returnFocus = document.activeElement;
+        open.card.scrollTop = 0;
+        open.card.focus({ preventScroll: true });
+      } else if (!open && wasOpen && returnFocus && document.contains(returnFocus)) {
+        returnFocus.focus({ preventScroll: true });
+      }
+    }
+
+    // Another dialog (confirm, edit, payment, receipt viewer) sits on top.
+    function dialogOnTop() {
+      if (document.querySelector('.admin-confirm-modal:not([hidden])')) return true;
+      return Array.prototype.some.call(document.querySelectorAll('.lightbox-overlay'), function (el) {
+        return getComputedStyle(el).display !== 'none';
+      });
+    }
+
+    cards.forEach(function (c) {
+      new MutationObserver(sync).observe(c.card, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    });
+
+    backdrop.addEventListener('click', function () {
+      const open = openPopup();
+      if (open) open.close.click();
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      const open = openPopup();
+      if (!open || dialogOnTop()) return;
+      open.close.click();
+    });
+
+    sync();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setup);
+  } else {
+    setup();
+  }
+})();
