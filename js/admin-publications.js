@@ -126,7 +126,7 @@
       var first = type === 'research'
         ? '<span class="pub-type-chip">' + esc(p.researchType || '—') + '</span>'
         : type === 'guideline'
-        ? '<span class="pub-type-chip">' + esc(p.issueLabel || 'Guideline') + '</span>'
+        ? '<span class="pub-type-chip" title="' + esc(p.issueLabel || '') + '">' + esc(String(p.issueLabel || 'Guideline').replace(/\s*\(.*\)\s*$/, '')) + '</span>'
         : (p.coverUrl
           ? '<img class="pub-thumb" src="' + esc(media(p.coverUrl)) + '" alt="" loading="lazy">'
           : '<span class="pub-thumb pub-thumb-empty" aria-label="No cover">PDF</span>');
@@ -158,6 +158,12 @@
       '</tr>';
     }).join('');
   }
+
+  // The title box shows two rows so long titles are readable, but a title is
+  // one line: Enter does not add a line break.
+  $('pub-title').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') e.preventDefault();
+  });
 
   $('pub-table-body').addEventListener('click', function (e) {
     var edit = e.target.closest('[data-pub-edit]');
@@ -334,7 +340,7 @@
 
   // Client-side checks (the server checks again).
   function validate() {
-    var title = $('pub-title').value.trim();
+    var title = $('pub-title').value.replace(/\s+/g, ' ').trim();
     var pdf = $('pub-pdf').files[0];
     var cover = HAS_COVER[type] ? $('pub-cover').files[0] : null;
     var link = $('pub-external-url').value.trim();
@@ -422,7 +428,7 @@
 
     var fd = new FormData();
     fd.append('type', type);
-    fd.append('title', $('pub-title').value.trim());
+    fd.append('title', $('pub-title').value.replace(/\s+/g, ' ').trim());
     fd.append('published_on', $('pub-date').value);
     fd.append('description', $('pub-description').value.trim());
     fd.append('is_published', $('pub-published').checked ? 'true' : 'false');
