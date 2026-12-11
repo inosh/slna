@@ -222,7 +222,7 @@
         '<h4>' + esc(p.title) + '</h4>' +
         '<p class="pub-authors">' + esc(p.authors || '') + '</p>' +
         (rights ? '<p class="pub-rights pub-rights-' + esc(p.rightsBasis) + '">' + esc(rights) + '</p>' : '') +
-        (p.description ? '<details class="pub-abstract"><summary>' + (p.rightsBasis === 'link_only' ? 'Summary' : 'Abstract') + '</summary><p>' + esc(p.description) + '</p></details>' : '') +
+        (p.description ? '<details class="pub-abstract"><summary>Summary</summary><p>' + esc(p.description) + '</p></details>' : '') +
         (keywords.length ? '<p class="pub-keywords"><span class="sr-only">Keywords: </span>' + keywords.map(function (k) {
           return '<button type="button" class="pub-keyword" data-keyword="' + esc(k) + '">' + esc(k) + '</button>';
         }).join('') + '</p>' : '') +
