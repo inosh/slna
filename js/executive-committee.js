@@ -25,7 +25,7 @@
 
   function resolveMediaUrl(url) {
     if (!url) return null;
-    var apiOrigin = SLNA_CONFIG.API_BASE_URL.replace('/api', '');
+    var apiOrigin = SLNA_CONFIG.API_BASE_URL.replace(/\/api\/?$/, '');
     return /^https?:\/\//i.test(url) ? url : apiOrigin + url;
   }
 
