@@ -1020,7 +1020,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const photoUrl = item.photo_url || item.photoUrl;
 
     if (photoUrl) {
-      const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace('/api', '');
+      const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace(/\/api\/?$/, '');
       const imageUrl = /^https?:\/\//i.test(photoUrl) ? photoUrl : apiOrigin + photoUrl;
 
       currentPhotoEl.innerHTML =
@@ -1042,7 +1042,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const attachmentUrl = item.attachment_url;
 
       if (attachmentUrl) {
-        const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace('/api', '');
+        const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace(/\/api\/?$/, '');
         const fileUrl = /^https?:\/\//i.test(attachmentUrl) ? attachmentUrl : apiOrigin + attachmentUrl;
 
         currentAttachmentEl.innerHTML =
@@ -2283,7 +2283,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return '—';
       }
 
-      const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace('/api', '');
+      const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace(/\/api\/?$/, '');
 
       const imageUrl = /^https?:\/\//i.test(storedPhotoUrl)
           ? storedPhotoUrl
@@ -5637,7 +5637,7 @@ async function loadAdminNewsTable() {
     if (!res.ok) throw new Error('bad status');
     const items = await res.json();
     if (items.length === 0) { tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:#888;">No news items yet.</td></tr>'; return; }
-    const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace('/api', '');
+    const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace(/\/api\/?$/, '');
     tbody.innerHTML = items.map(item => {
       const badgeClass = item.source === 'file' ? 'badge-file' : 'badge-typed';
       const badgeLabel = item.source === 'file' ? 'FILE UPLOAD' : 'TYPED';
@@ -5690,7 +5690,7 @@ async function handleEditNews(id) {
     const res = await fetch(SLNA_CONFIG.API_BASE_URL + '/news/' + id);
     if (!res.ok) throw new Error('bad status');
     const item = await res.json();
-    const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace('/api', '');
+    const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace(/\/api\/?$/, '');
 
     editNewsCurrentItem = item;
     editNewsPhotoFile = null;
@@ -5878,7 +5878,7 @@ async function loadAdminAlbumTable() {
     const albums = await res.json();
     albumTableCache = albums;
     if (albums.length === 0) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center; color:#888;">No albums yet.</td></tr>'; return; }
-    const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace('/api', '');
+    const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace(/\/api\/?$/, '');
     tbody.innerHTML = albums.map(album => {
       const thumb = !album.cover_photo ? '-'
         : album.cover_media_type === 'video'
@@ -6006,7 +6006,7 @@ let albumPhotosAlbumId = null;
 let albumPhotosNewFiles = [];
 
 function albumPhotosApiOrigin() {
-  return SLNA_CONFIG.API_BASE_URL.replace('/api', '');
+  return SLNA_CONFIG.API_BASE_URL.replace(/\/api\/?$/, '');
 }
 
 async function openAlbumPhotos(id) {
@@ -7447,7 +7447,7 @@ async function execParseApiError(res) {
 
 function resolveExecMediaUrl(url) {
   if (!url) return null;
-  const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace('/api', '');
+  const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace(/\/api\/?$/, '');
   return /^https?:\/\//i.test(url) ? url : apiOrigin + url;
 }
 

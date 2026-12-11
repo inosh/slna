@@ -17,7 +17,7 @@ function formatDateBadge(dateStr) {
 }
 function fullUrl(relativePath) {
   if (!relativePath) return null;
-  const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace('/api', '');
+  const apiOrigin = SLNA_CONFIG.API_BASE_URL.replace(/\/api\/?$/, '');
   return apiOrigin + relativePath;
 }
 // A news cover may be a photo or a video; the stored URL keeps the file's extension.
